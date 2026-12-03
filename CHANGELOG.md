@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- deps: update pin-project-lite to 0.2.19 ([#26](https://github.com/nanfeng-labs/miju-cron/pull/26))
 - ci: exempt two Chrono maintenance advisories ([#25](https://github.com/nanfeng-labs/miju-cron/pull/25))
 
 ## [0.3.0](https://github.com/nanfeng-labs/miju-cron/releases/tag/v0.3.0)
