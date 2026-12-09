@@ -163,6 +163,30 @@ criteria = "safe-to-deploy"
 delta = "0.8.5 -> 0.8.11"
 notes = "Reviewed published source and manifest delta. Interval insertion preserves sorted disjoint ranges by merging the preceding and subsequent contiguous ranges with checked vector accesses; a seeded 1024-round public API probe compared every insertion against an independent 256-bit membership oracle. Unicode class translation now accounts for double negation. Other source changes are formatting/documentation; no new unsafe code, build scripts or dependencies. Target archive checksum matches Cargo.lock and extracted files match archive. Dependency-local Cargo.lock excluded from source delta."
 
+[[audits.serde]]
+who = "Codex (AI-assisted review)"
+criteria = "safe-to-deploy"
+delta = "1.0.229 -> 1.0.230"
+notes = "The facade pins the reviewed serde_core release and raises its Rust minimum to 1.71. The build script drops obsolete compiler checks. Flattened-field matching uses Option::is_some_and on the same field names."
+
+[[audits.serde_core]]
+who = "Codex (AI-assisted review)"
+criteria = "safe-to-deploy"
+delta = "1.0.229 -> 1.0.230"
+notes = "The Rust minimum advances to 1.71. C string implementations use core and alloc, and atomic implementations are gated by the target atomic width. The build script drops pre-1.71 compiler probes. No new dependencies or unsafe operations."
+
+[[audits.serde_derive]]
+who = "Codex (AI-assisted review)"
+criteria = "safe-to-deploy"
+delta = "1.0.229 -> 1.0.230"
+notes = "The generated inherent impls for remote types omit the automatically_derived attribute. Macro dependencies and the Rust minimum are unchanged."
+
+[[audits.serde_json]]
+who = "Claude (AI-assisted review)"
+criteria = "safe-to-deploy"
+delta = "1.0.154 -> 1.0.157"
+notes = "Reviewed the checksum-verified crates.io package delta. RawValue construction from strings now parses the input as one JSON value without surrounding whitespace and rejects nested RawValue tokens, fixing RUSTSEC-2026-0649 and RUSTSEC-2026-0650; that code sits behind the raw_value feature, which this workspace does not enable. Value Display buffers whole serializer writes before the existing from_utf8_unchecked conversion, and map-key booleans are peeked before being consumed. The build script writes a generated private module to OUT_DIR. Dependencies are unchanged, with no other I/O or new unsafe code."
+
 [[audits.tracing-attributes]]
 who = "Codex (AI-assisted source review)"
 criteria = "safe-to-deploy"
