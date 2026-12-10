@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix(deps): update Serde to 1.0.230 and serde\_json to 1.0.157 ([#27](https://github.com/nanfeng-labs/miju-cron/pull/27))
 - deps: update pin-project-lite to 0.2.19 ([#26](https://github.com/nanfeng-labs/miju-cron/pull/26))
 - ci: exempt two Chrono maintenance advisories ([#25](https://github.com/nanfeng-labs/miju-cron/pull/25))
 
