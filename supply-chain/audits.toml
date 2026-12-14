@@ -13,6 +13,12 @@ criteria = "safe-to-deploy"
 delta = "1.5.0 -> 1.5.1"
 notes = "Reviewed complete published-package delta: library sources unchanged; wrapper test replaces a shell fixture with its own harness-free executable, drains stdin, and confines environment changes to the test process. Manifest changes only declare existing tests and harness=false; no new runtime dependencies or build script."
 
+[[audits.chrono]]
+who = "Claude (AI-assisted review)"
+criteria = "safe-to-deploy"
+delta = "0.4.45 -> 0.4.46"
+notes = "Reviewed the checksum-verified crates.io package delta on top of the 0.4.45 exemption. Bounds and overflow fixes: offset formatting caps rounding at 23:59, ISO week dates at i32 limits return None, TZif transitions use saturating adds, tzdata index parsing skips partial entries, time zone names are truncated into a 32-byte buffer with bounded writes. Day and week iterators get an exclusive end so rev() matches forward order. wasm cfg widens from wasm32 to the wasm family. Adds the deprecation notice already covered by RUSTSEC-2026-0543. No unsafe code or new dependencies."
+
 [[audits.fastrand]]
 who = "Codex (AI-assisted source review)"
 criteria = "safe-to-deploy"
