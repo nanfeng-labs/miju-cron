@@ -331,6 +331,11 @@ version = "1.54.1"
 criteria = "safe-to-run"
 notes = "Temporary unaudited baseline accepted on 2026-10-26: async runtime used by integration tests. No complete source audit is claimed. Replace with matching audits when available; reassess on version changes."
 
+[[exemptions.tokio]]
+version = "1.54.2"
+criteria = "safe-to-run"
+notes = "Unaudited Dependabot update baseline; replace with a matching audit when available."
+
 [[exemptions.tokio-macros]]
 version = "2.7.2"
 criteria = "safe-to-run"
@@ -360,6 +365,16 @@ notes = "Unaudited shared core dependency baseline, reused from miju 911a063b8c2
 version = "0.1.44"
 criteria = "safe-to-deploy"
 notes = "Unaudited shared core dependency baseline, reused from miju 911a063b8c2857b064733d15699d25c5105c7692 at identical version and criteria; replace with a matching audit when available."
+
+[[exemptions.tracing]]
+version = "0.1.45"
+criteria = "safe-to-deploy"
+notes = "Unaudited Dependabot update baseline; replace with a matching audit when available."
+
+[[exemptions.tracing-attributes]]
+version = "0.1.32"
+criteria = "safe-to-deploy"
+notes = "Unaudited Dependabot update baseline; replace with a matching audit when available."
 
 [[exemptions.ulid]]
 version = "3.0.0"
