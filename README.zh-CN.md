@@ -109,9 +109,9 @@ let backend = CronScheduler::new(monday_morning)
 
 将 `backend` 传给 Worker builder 的 `.backend(...)`，处理器接收 `Tick<chrono_tz::Tz>`。`every(5).minutes()` 每次推进五分钟，`.monday()` 等星期方法会自动选择周调度。使用本地时间的完整 Worker 示例见 [timezone](https://github.com/nanfeng-labs/miju-cron/blob/main/examples/timezone.rs)。
 
-未指定 `.at(...)` 的分钟、小时规则按实际经过时间推进，日、周规则保留本地钟表时间。
+分钟、小时规则按实际经过时间推进。日、周规则保留本地钟表时间：夏令时切换使该时间不存在时跳过这一次，该时间重复出现时只在第一次触发。
 
-零间隔、无效时间、日期溢出，以及夏令时切换中重复或不存在的本地时间会使 builder 返回 `None`，结束调度；请根据业务选择合适的 DST 策略。`at` 支持 `:SS`、`HH:MM`、`HH:MM:SS`，使用所选时间单位对应的字段。
+零间隔、无效时间和日期溢出会使 builder 返回 `None`，结束调度。`at` 支持 `:SS`、`HH:MM`、`HH:MM:SS`，使用所选时间单位对应的字段。
 
 ### 英文规则
 

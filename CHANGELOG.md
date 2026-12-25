@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix(builder): keep schedules running across clock changes ([#32](https://github.com/nanfeng-labs/miju-cron/pull/32))
 - fix(ci): handle Dependabot updates ([#31](https://github.com/nanfeng-labs/miju-cron/pull/31))
 - deps: bump chrono from 0.4.45 to 0.4.46 ([#28](https://github.com/nanfeng-labs/miju-cron/pull/28))
 - fix(deps): update Serde to 1.0.230 and serde\_json to 1.0.157 ([#27](https://github.com/nanfeng-labs/miju-cron/pull/27))

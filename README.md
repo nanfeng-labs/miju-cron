@@ -110,9 +110,9 @@ let backend = CronScheduler::new(monday_morning)
 
 Pass `backend` to `.backend(...)` on a Worker builder. Its handler receives `Tick<chrono_tz::Tz>`. `every(5).minutes()` advances by five minutes; weekday selectors such as `.monday()` select weekly scheduling automatically. See [timezone](https://github.com/nanfeng-labs/miju-cron/blob/main/examples/timezone.rs) for a complete Worker using local time.
 
-Minute/hour schedules without `.at(...)` measure elapsed time. Day/week schedules preserve local wall time.
+Minute/hour schedules measure elapsed time. Day/week schedules preserve local wall time: when a clock change removes that time, the tick is skipped; when the time repeats, only its first occurrence ticks.
 
-Zero intervals, invalid times, date overflow, and ambiguous or nonexistent DST times end a builder schedule with `None`; choose an adapter whose DST policy fits your application. `at` accepts `:SS`, `HH:MM`, and `HH:MM:SS`, using the fields relevant to the selected unit.
+Zero intervals, invalid times, and date overflow end a builder schedule with `None`. `at` accepts `:SS`, `HH:MM`, and `HH:MM:SS`, using the fields relevant to the selected unit.
 
 ### English routines
 

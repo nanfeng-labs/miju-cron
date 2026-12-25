@@ -117,12 +117,44 @@ impl ScheduleBuilder {
         if next <= local {
             next = next.checked_add_signed(step)?;
         }
-        // Reject DST gaps and folds instead of silently choosing another wall time.
-        let candidate = timezone
-            .from_local_datetime(&next)
-            .single()?
-            .with_timezone(&Utc);
-        (candidate > from).then_some(candidate)
+        // Aligned minutes and hours are elapsed durations too, so clock changes neither
+        // pause nor repeat them unless a partial-hour change breaks the alignment.
+        if let TimeUnit::Minutes(_) | TimeUnit::Hours = unit {
+            let candidate = from.checked_add_signed(next - local)?;
+            let offset = timezone.offset_from_utc_datetime(&candidate.naive_utc());
+            let wall = candidate.naive_utc().checked_add_offset(offset.fix())?;
+            if wall.second() == next.second()
+                && (matches!(unit, TimeUnit::Minutes(_)) || wall.minute() == next.minute())
+            {
+                return Some(candidate);
+            }
+        }
+        let step = match unit {
+            // Realign at the next minute or hour, not a whole interval later.
+            TimeUnit::Minutes(_) => Duration::minutes(1),
+            TimeUnit::Hours => Duration::hours(1),
+            _ => step,
+        };
+        // `None` would end the schedule, so skip a wall time that does not exist and
+        // use the first occurrence of one that repeats. `chrono::Local` can list the
+        // occurrences in reverse and accept a time at the edge of a clock change, so
+        // check that each one really shows `next`.
+        loop {
+            let times = timezone.from_local_datetime(&next);
+            let first = [times.clone().earliest(), times.latest()]
+                .into_iter()
+                .flatten()
+                .map(|time| time.with_timezone(&Utc))
+                .filter(|time| {
+                    let offset = timezone.offset_from_utc_datetime(&time.naive_utc());
+                    time.naive_utc().checked_add_offset(offset.fix()) == Some(next)
+                })
+                .min();
+            if let Some(candidate) = first.filter(|time| *time > from) {
+                return Some(candidate);
+            }
+            next = next.checked_add_signed(step)?;
+        }
     }
 }
 
@@ -286,9 +318,10 @@ impl WeekdayBuilder {
 
 /// Schedule ticks in the timezone supplied to `Schedule::next_after`.
 ///
-/// Zero intervals, invalid `at` times, dates outside Chrono's range, and ambiguous
-/// or nonexistent local times return `None`. Calendar intervals preserve local
-/// wall time; minute/hour intervals without `at` use elapsed time.
+/// Zero intervals, invalid `at` times, and dates outside Chrono's range return
+/// `None`. Calendar intervals preserve local wall time: they skip a tick whose
+/// local time does not exist and use the first occurrence of a repeated one.
+/// Minute/hour intervals use elapsed time.
 #[derive(Debug, Clone)]
 pub struct ScheduleIterator<Tz> {
     schedule: ScheduleBuilder,
@@ -415,21 +448,128 @@ mod tests {
     }
 
     #[test]
-    fn builder_rejects_ambiguous_and_nonexistent_local_times() {
+    fn builder_days_skip_nonexistent_and_use_first_repeated_local_times() {
         use chrono_tz::America::New_York;
-        for (month, day, at) in [(3, 7, "02:30"), (10, 31, "01:30")] {
-            let from = New_York
-                .with_ymd_and_hms(2026, month, day, 12, 0, 0)
-                .unwrap();
-            assert!(
-                from_tick(
-                    schedule().each().day().at(at).build(),
-                    from.with_timezone(&Utc),
-                    &New_York
-                )
-                .is_none()
-            );
+        // 02:30 does not exist on March 8, and 01:30 occurs twice on November 1.
+        for (from, at, expected) in [
+            (
+                "2026-03-07T12:00:00-05:00",
+                "02:30",
+                "2026-03-09T02:30:00-04:00",
+            ),
+            (
+                "2026-10-31T12:00:00-04:00",
+                "01:30",
+                "2026-11-01T01:30:00-04:00",
+            ),
+            (
+                "2026-11-01T01:30:00-04:00",
+                "01:30",
+                "2026-11-02T01:30:00-05:00",
+            ),
+            (
+                "2026-11-01T01:10:00-05:00",
+                "01:30",
+                "2026-11-02T01:30:00-05:00",
+            ),
+        ] {
+            let from: DateTime<Utc> = from.parse().unwrap();
+            let next = from_tick(schedule().each().day().at(at).build(), from, &New_York).unwrap();
+            assert_eq!(next.to_rfc3339(), expected);
         }
+        let from = "2026-03-02T12:00:00-05:00".parse().unwrap();
+        let weekly = schedule().each().sunday().at("02:30").build();
+        let next = from_tick(weekly, from, &New_York).unwrap();
+        assert_eq!(next.to_rfc3339(), "2026-03-15T02:30:00-04:00");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn builder_days_resolve_clock_changes_in_the_system_timezone() {
+        // `Local` reads `TZ`, so run this test again in a process that sets it.
+        const ZONE: &str = "EST5EDT,M3.2.0,M11.1.0";
+        if std::env::var("TZ").as_deref() != Ok(ZONE) {
+            let name = "schedule::builder::tests::builder_days_resolve_clock_changes_in_the_system_timezone";
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", name])
+                .env("TZ", ZONE)
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            assert!(stdout.contains("1 passed"), "{stdout}");
+            return;
+        }
+        // 02:00 does not exist on March 8. On November 1, 01:30 occurs twice and 02:00 once.
+        for (from, at, expected) in [
+            (
+                "2026-03-07T12:00:00-05:00",
+                "02:00",
+                "2026-03-09T02:00:00-04:00",
+            ),
+            (
+                "2026-10-31T12:00:00-04:00",
+                "01:30",
+                "2026-11-01T01:30:00-04:00",
+            ),
+            (
+                "2026-11-01T01:10:00-05:00",
+                "01:30",
+                "2026-11-02T01:30:00-05:00",
+            ),
+            (
+                "2026-10-31T12:00:00-04:00",
+                "02:00",
+                "2026-11-01T02:00:00-05:00",
+            ),
+        ] {
+            let from: DateTime<Utc> = from.parse().unwrap();
+            let daily = schedule().each().day().at(at).build();
+            let next = from_tick(daily, from, &chrono::Local).unwrap();
+            assert_eq!(next.to_rfc3339(), expected);
+        }
+    }
+
+    #[test]
+    fn builder_aligned_minutes_and_hours_keep_their_pace_across_dst() {
+        use chrono_tz::America::New_York;
+        for (month, day) in [(3, 8), (11, 1)] {
+            for (builder, step) in [
+                (schedule().each().minute().at(":06"), 60),
+                (schedule().each().hour().at("00:30"), 3600),
+            ] {
+                let schedule = builder.build();
+                let midnight = New_York
+                    .with_ymd_and_hms(2026, month, day, 0, 0, 0)
+                    .unwrap()
+                    .with_timezone(&Utc);
+                let mut last = from_tick(schedule.clone(), midnight, &New_York).unwrap();
+                for _ in 0..4 * 3600 / step {
+                    let next =
+                        from_tick(schedule.clone(), last.with_timezone(&Utc), &New_York).unwrap();
+                    assert_eq!((next - last).num_seconds(), step);
+                    last = next;
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn builder_hours_stay_aligned_after_a_partial_hour_clock_change() {
+        use chrono_tz::Australia::Lord_Howe;
+        // Clocks go back from 02:00 to 01:30 on April 5.
+        let from = "2026-04-05T01:15:00+11:00".parse().unwrap();
+        let hourly = schedule().each().hour().at("00:15").build();
+        let next = from_tick(hourly, from, &Lord_Howe).unwrap();
+        assert_eq!(next.to_rfc3339(), "2026-04-05T02:15:00+10:30");
+        // Clocks skip 02:15 on October 4; realigning must not add another three hours.
+        let from = "2026-10-03T23:15:00+10:30".parse().unwrap();
+        let three_hourly = schedule().every(3).minutes().hour().at("00:15").build();
+        let next = from_tick(three_hourly, from, &Lord_Howe).unwrap();
+        assert_eq!(next.to_rfc3339(), "2026-10-04T03:15:00+11:00");
+        let from = "2026-04-05T01:59:06+11:00".parse().unwrap();
+        let minutely = schedule().each().minute().at(":06").build();
+        let next = from_tick(minutely, from, &Lord_Howe).unwrap();
+        assert_eq!(next.to_rfc3339(), "2026-04-05T01:30:06+10:30");
     }
 
     #[test]
