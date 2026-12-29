@@ -205,6 +205,12 @@ criteria = "safe-to-deploy"
 delta = "2.0.21 -> 2.0.24"
 notes = "Reviewed the checksum-verified crates.io delta. The derive parser accepts field shorthand after a colon in struct literals. Format bound inference trims whitespace and leaves malformed references to rustc. The macro dependencies and Rust 1.77 minimum are identical."
 
+[[audits.tokio]]
+who = "Codex (AI-assisted review)"
+criteria = "safe-to-run"
+delta = "1.54.2 -> 1.55.0"
+notes = "Reviewed the checksum-verified release delta. Raw waker clones increment the Arc count and by-reference wakes retain the borrowed count. Oneshot completion clears the sender task flag before taking its waker. Timer re-registration releases the wheel lock before waking. Windows API declarations link directly to kernel32.dll through windows-link."
+
 [[audits.tracing-attributes]]
 who = "Codex (AI-assisted source review)"
 criteria = "safe-to-deploy"
