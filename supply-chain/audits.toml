@@ -61,6 +61,12 @@ criteria = "safe-to-run"
 delta = "0.2.1 -> 0.3.0"
 notes = "Reviewed the published 0.2.1 to 0.3.0 package delta. Rust changes are documentation only (timeout/parallelize ordering note, docsrs attribute form). Manifest adds a `sleep` feature forwarding to miju-core and moves metrics-exporter-prometheus from an optional `prometheus` dependency to a dev-dependency; internal miju requirements move to 0.3.0. No new runtime dependencies, build scripts or unsafe code. Internal dependencies are reviewed separately."
 
+[[audits.miju]]
+who = "RivTian"
+criteria = "safe-to-run"
+delta = "0.3.0 -> 0.4.0"
+notes = "Reviewed the 0.3.0 to 0.4.0 source and manifest delta (catch_panic drops panic payloads safely, sentry restores the hub a task started on, lib.rs docs updated). Manifest bumps miju-core to 0.4.0, optional metrics to 0.25.1, and dev-dep metrics-exporter-prometheus to 0.19.0. No unsafe code or build scripts. Internal dependencies are reviewed separately."
+
 [[audits.miju-codec]]
 who = "Codex (AI-assisted source review)"
 criteria = "safe-to-run"
@@ -79,6 +85,12 @@ criteria = "safe-to-run"
 delta = "0.2.1 -> 0.3.0"
 notes = "Reviewed the published 0.2.1 to 0.3.0 package delta. The only Rust change documents and tests that MessagePack decoding accepts trailing bytes; behaviour is unchanged. Internal miju requirement moves to 0.3.0. No new runtime dependencies, build scripts or unsafe code."
 
+[[audits.miju-codec]]
+who = "RivTian"
+criteria = "safe-to-run"
+delta = "0.3.0 -> 0.4.0"
+notes = "Reviewed the 0.3.0 to 0.4.0 delta. Library Rust sources are unchanged; manifest updates the miju-core requirement to 0.4.0. No new dependencies, build scripts or unsafe code."
+
 [[audits.miju-core]]
 who = "Codex (AI-assisted source review)"
 criteria = "safe-to-deploy"
@@ -91,6 +103,12 @@ criteria = "safe-to-deploy"
 delta = "0.2.1 -> 0.3.0"
 notes = "Reviewed the published 0.2.1 to 0.3.0 source and manifest delta. Manifest changes add test targets only; no dependency requirement changes. Runtime changes are lifecycle and wake-up fixes: typed TaskLifecycleError for duplicate or missing task IDs instead of panics, running-task tracking by TaskId, repeatable stop/kill and shutdown notification, persistence draining, memory-sink readiness reservation and idempotency-key release, pipe/stream exhaustion memory, circuit-breaker admission, and shared-backend waker relays. The `shared` feature now parks the calling thread in `lock_blocking` while building middleware under lock contention, which can stall a single-threaded executor if the holder runs on the same thread; this is a liveness concern, not a memory-safety or I/O issue. No unsafe code, new I/O, process or network access; thread spawning is confined to tests. Dependencies require separate coverage."
 
+[[audits.miju-core]]
+who = "RivTian"
+criteria = "safe-to-deploy"
+delta = "0.3.0 -> 0.4.0"
+notes = "Reviewed the 0.3.0 to 0.4.0 source and manifest delta. Adds tokio (sync, and rt under `shared`) and SharedCapacity / WorkerBuilder::share_capacity. Contains concurrency, liveness and correctness fixes across worker lifecycle and control races, destructor panic containment, circuit breaker consecutive failures/pause/duplicate handling, backoff overflow, Monitor terminator and event handlers, shared/pipe/memory sink per-handle flush results, pipe backpressure limit (1,024), shared operation fairness, 100 ms room flush, failed-send idempotency key tracking, and persistence/poll-strategy wakeups. Workspace forbids unsafe code; no build scripts or new I/O/network access. Dependencies require separate coverage."
+
 [[audits.miju-file-storage]]
 who = "Codex (AI-assisted source review)"
 criteria = "safe-to-run"
@@ -102,6 +120,12 @@ who = "Claude Code (AI-assisted source review)"
 criteria = "safe-to-run"
 delta = "0.2.1 -> 0.3.0"
 notes = "Reviewed the published 0.2.1 to 0.3.0 package delta. Runtime changes: new CSV files store task IDs in a hex-encoded JSON `task_id_v1` column with strict header validation, reopened files skip records that already have a result, flush waits for clone locks instead of failing, and wait_for reports a new PoisonedLock error. File access stays on the configured storage path; the added File::open is in a unit test. Manifest adds test targets and a miju-core dev-dependency. No new runtime dependencies, build scripts or unsafe code."
+
+[[audits.miju-file-storage]]
+who = "RivTian"
+criteria = "safe-to-run"
+delta = "0.3.0 -> 0.4.0"
+notes = "Reviewed the 0.3.0 to 0.4.0 source and manifest delta. Bumps miju-core and miju-codec requirements to 0.4.0. Tracks per-handle staged changes, waits for clones during worker reads and acknowledgements, persists JSON `null_result`, stores attempt counts in JSON entries and CSV `result_v1` cells, and preserves a task's queue metadata in shared stores. File access remains confined to the configured storage path. No new runtime dependencies, build scripts or unsafe code."
 
 [[audits.phf]]
 who = "Codex (AI-assisted source review)"
@@ -207,7 +231,7 @@ notes = "Reviewed the checksum-verified crates.io delta. The derive parser accep
 
 [[audits.tokio]]
 who = "Codex (AI-assisted review)"
-criteria = "safe-to-run"
+criteria = "safe-to-deploy"
 delta = "1.54.2 -> 1.55.0"
 notes = "Reviewed the checksum-verified release delta. Raw waker clones increment the Arc count and by-reference wakes retain the borrowed count. Oneshot completion clears the sender task flag before taking its waker. Timer re-registration releases the wheel lock before waking. Windows API declarations link directly to kernel32.dll through windows-link."
 
