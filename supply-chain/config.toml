@@ -333,13 +333,13 @@ notes = "Temporary unaudited baseline accepted on 2026-10-26: async runtime used
 
 [[exemptions.tokio]]
 version = "1.54.2"
-criteria = "safe-to-run"
-notes = "Unaudited Dependabot update baseline; replace with a matching audit when available."
+criteria = "safe-to-deploy"
+notes = "Unaudited Dependabot update baseline, aligned with miju/supply-chain/config.toml; replace with a matching audit when available."
 
 [[exemptions.tokio-macros]]
 version = "2.7.2"
-criteria = "safe-to-run"
-notes = "Temporary unaudited baseline accepted on 2026-10-26: async test and runtime procedural macros. No complete source audit is claimed. Replace with matching audits when available; reassess on version changes."
+criteria = "safe-to-deploy"
+notes = "Temporary unaudited baseline aligned with miju/supply-chain/config.toml: async test and runtime procedural macros. No complete source audit is claimed. Replace with matching audits when available; reassess on version changes."
 
 [[exemptions.tokio-util]]
 version = "0.7.20"

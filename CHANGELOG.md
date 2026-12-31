@@ -2,8 +2,30 @@
 
 ## [Unreleased]
 
-- fix(builder): keep schedules running across clock changes ([#32](https://github.com/nanfeng-labs/miju-cron/pull/32))
+## [0.4.0](https://github.com/nanfeng-labs/miju-cron/releases/tag/v0.4.0)
+
+### Upgrading to v0.4.0
+
+Update `miju-cron` and the miju crates used by your application to `0.4.0` together.
+
+#### miju integration
+
+The scheduler now depends on `miju-core` 0.4.0. Applications that pass scheduler tasks to miju Workers or file-storage backends must use the 0.4 ecosystem so that task and backend types match.
+
+### Fixes
+
+- Keep schedules running across clock and DST changes in the fluent builder. ([#32](https://github.com/nanfeng-labs/miju-cron/pull/32))
+
+### Breaking Changes
+
+- Require `miju-core` 0.4.0; scheduler integration types are no longer interchangeable with those from `miju-core` 0.3.x.
+
+### Dependencies and maintenance
+
 - fix(ci): handle Dependabot updates ([#31](https://github.com/nanfeng-labs/miju-cron/pull/31))
+- deps: bump tokio from 1.54.1 to 1.55.0 ([#29](https://github.com/nanfeng-labs/miju-cron/pull/29)) ([#33](https://github.com/nanfeng-labs/miju-cron/pull/33))
+- deps: bump thiserror from 2.0.21 to 2.0.24 ([#34](https://github.com/nanfeng-labs/miju-cron/pull/34))
+- deps: bump tracing from 0.1.44 to 0.1.45 ([#30](https://github.com/nanfeng-labs/miju-cron/pull/30))
 - deps: bump chrono from 0.4.45 to 0.4.46 ([#28](https://github.com/nanfeng-labs/miju-cron/pull/28))
 - fix(deps): update Serde to 1.0.230 and serde\_json to 1.0.157 ([#27](https://github.com/nanfeng-labs/miju-cron/pull/27))
 - deps: update pin-project-lite to 0.2.19 ([#26](https://github.com/nanfeng-labs/miju-cron/pull/26))
