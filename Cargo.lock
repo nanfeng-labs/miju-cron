@@ -408,9 +408,9 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "miju"
-version = "0.4.1"
+version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c59f557974a06153ca2e3d645088a0ddc526aa75a2de1ca301f663b2952daf7c"
+checksum = "f251d0d9efcdb898cad70133ec8605bd6a41173be7e42fbaad3f396fc58d5665"
 dependencies = [
  "futures-util",
  "miju-core",
@@ -423,9 +423,9 @@ dependencies = [
 
 [[package]]
 name = "miju-codec"
-version = "0.4.1"
+version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72f25c49306923c8101a2f55dba870f394b0172edd49a8e2e5d5bae523f4a4d7"
+checksum = "1e5bf3a246006b24863c3cef028b618c1de54fef1a35df3ace4a60790ac1faa5"
 dependencies = [
  "miju-core",
  "serde",
@@ -434,9 +434,9 @@ dependencies = [
 
 [[package]]
 name = "miju-core"
-version = "0.4.1"
+version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "250509b03d1dfd82280535d0785b924b51b5bd740929f9442eba83c196cd6da6"
+checksum = "1f2e7337bc10b06b392026ab5c886dfa140b82b4219030bbc05831e768d9631e"
 dependencies = [
  "futures-channel",
  "futures-core",
@@ -457,7 +457,7 @@ dependencies = [
 
 [[package]]
 name = "miju-cron"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -480,9 +480,9 @@ dependencies = [
 
 [[package]]
 name = "miju-file-storage"
-version = "0.4.1"
+version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6524ed5e9429ffd2e82e34f34f65684ec57be44ac996efc736d98ef73ceae7fa"
+checksum = "e299620f185afaec3023bf2e4f474df21a19a72bccf59a7fc17a1b68855da8b4"
 dependencies = [
  "fd-lock",
  "futures-core",
