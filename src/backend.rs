@@ -4,7 +4,7 @@ use std::{
     pin::Pin,
     sync::Arc,
     task::{Context, Poll},
-    time::{Duration, SystemTime},
+    time::{Duration, Instant, SystemTime},
 };
 
 use futures_util::Stream;
@@ -19,6 +19,8 @@ use miju_core::{
 use ulid::Ulid;
 
 use crate::{config::Config, error::Error, schedule::Schedule, tick::Tick, timezone::Utc};
+
+const MAX_DELAY_SLICE: Duration = Duration::from_secs(60);
 
 /// What to do when more than one tick is already due, for example after
 /// consumer backpressure or when resuming from an old cursor.
@@ -44,7 +46,7 @@ pub struct CronScheduler<S, Tz = Utc> {
     /// Timestamp of the last delivered tick, or the resume point.
     cursor: Option<u64>,
     next_tick: Option<Tick<Tz>>,
-    delay: Option<Delay>,
+    delay: Option<(Delay, Instant)>,
 }
 
 impl<S> CronScheduler<S, Utc> {
@@ -183,7 +185,11 @@ where
             if self.next_tick.is_none() {
                 let after = self.cursor.unwrap_or_else(|| unix_secs(SystemTime::now()));
                 tracing::trace!(after, "calculating next cron tick");
-                self.next_tick = self.config.schedule.next_after(&Tick::new(after), &tz);
+                self.next_tick = self
+                    .config
+                    .schedule
+                    .next_after(&Tick::new(after), &tz)
+                    .filter(|t| t.get_timestamp() > after);
                 if self.next_tick.is_none() {
                     tracing::debug!("cron schedule exhausted");
                     return Poll::Ready(None);
@@ -205,10 +211,17 @@ where
                 break now;
             }
 
-            let delay = self.delay.get_or_insert_with(|| {
-                tracing::trace!(tick = ?next, ?remaining, "creating delay until next cron tick");
-                Delay::new(remaining)
+            let wait = remaining.min(MAX_DELAY_SLICE);
+            let desired_deadline = Instant::now() + wait;
+            let (delay, deadline) = self.delay.get_or_insert_with(|| {
+                tracing::trace!(tick = ?next, ?wait, "creating delay slice until next cron tick");
+                (Delay::new(wait), desired_deadline)
             });
+            if desired_deadline + Duration::from_millis(1) < *deadline {
+                tracing::trace!(tick = ?next, ?wait, "shortening active delay slice after clock change");
+                delay.reset(wait);
+                *deadline = desired_deadline;
+            }
             match Pin::new(delay).poll(cx) {
                 Poll::Pending => return Poll::Pending,
                 // The timer is monotonic; re-check the wall clock before firing.
@@ -226,7 +239,11 @@ where
         self.cursor = Some(cursor);
         tracing::debug!(tick = ?fired, cursor, "cron tick fired");
 
-        self.next_tick = self.config.schedule.next_after(&Tick::new(cursor), &tz);
+        self.next_tick = self
+            .config
+            .schedule
+            .next_after(&Tick::new(cursor), &tz)
+            .filter(|t| t.get_timestamp() > cursor);
         tracing::trace!(next_tick = ?self.next_tick, "scheduled next cron tick");
 
         let time = match fired.system_time() {

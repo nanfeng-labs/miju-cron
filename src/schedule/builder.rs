@@ -285,8 +285,9 @@ impl TimeUnitBuilder {
         }
     }
 
-    /// Sets the time unit to minutes.
+    /// Sets the time unit to minutes (every minute).
     pub fn minute(mut self) -> TimeUnitBuilder {
+        self.schedule.interval = None;
         self.schedule.unit = Some(TimeUnit::Minutes(1));
         self
     }
@@ -351,17 +352,26 @@ pub fn schedule() -> ScheduleBuilder {
 
 impl fmt::Display for ScheduleBuilder {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let mut parts = Vec::new();
+        let mut parts = vec!["every".to_string()];
 
         if let Some(interval) = self.interval {
-            parts.push(format!("every {} ", interval));
-        } else {
-            parts.push("every ".to_string());
+            parts.push(interval.to_string());
         }
 
         match &self.unit {
-            Some(TimeUnit::Minutes(1)) => parts.push("minute".to_string()),
-            Some(TimeUnit::Minutes(n)) => parts.push(format!("{} minutes", n)),
+            Some(TimeUnit::Minutes(1)) => {
+                if self.interval.is_some() {
+                    parts.push("minutes".to_string());
+                } else {
+                    parts.push("minute".to_string());
+                }
+            }
+            Some(TimeUnit::Minutes(n)) => {
+                if self.interval.is_none() {
+                    parts.push(n.to_string());
+                }
+                parts.push("minutes".to_string());
+            }
             Some(TimeUnit::Hours) => parts.push("hour".to_string()),
             Some(TimeUnit::Days) => parts.push("day".to_string()),
             Some(TimeUnit::Weeks) => parts.push("week".to_string()),
@@ -634,6 +644,19 @@ mod tests {
             chrono::Duration::minutes(2)
         );
         assert_eq!((next.hour(), next.minute()), (3, 1));
+    }
+
+    #[test]
+    fn builder_display_avoids_duplicate_intervals_and_double_spaces() {
+        assert_eq!(
+            schedule().every(10).minutes().schedule.to_string(),
+            "every 10 minutes"
+        );
+        assert_eq!(
+            schedule().every(5).minutes().minute().schedule.to_string(),
+            "every minute"
+        );
+        assert_eq!(schedule().each().day().schedule.to_string(), "every day");
     }
 
     #[test]
