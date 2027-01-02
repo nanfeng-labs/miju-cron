@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- fix: harden DST fall-back scheduling, delay slicing, and builder display ([#37](https://github.com/nanfeng-labs/miju-cron/pull/37))
+
 ## [0.4.1](https://github.com/nanfeng-labs/miju-cron/releases/tag/v0.4.1)
 
 - bump: to v0.4.1 ([#36](https://github.com/nanfeng-labs/miju-cron/pull/36))
