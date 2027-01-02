@@ -4,6 +4,8 @@
 
 ## [0.4.1](https://github.com/nanfeng-labs/miju-cron/releases/tag/v0.4.1)
 
+- bump: to v0.4.1 ([#36](https://github.com/nanfeng-labs/miju-cron/pull/36))
+
 ### Dependencies
 
 - Require `miju-core` 0.4.1 (and `miju` / `miju-file-storage` 0.4.1 in tests and examples), picking up the 0.4.1 sink, pipe, `Shared`, destructor-panic containment, and file-storage fixes, and record `0.4.0 -> 0.4.1` `cargo-vet` delta audits.
