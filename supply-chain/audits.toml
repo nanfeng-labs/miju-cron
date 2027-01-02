@@ -73,6 +73,12 @@ criteria = "safe-to-run"
 delta = "0.4.0 -> 0.4.1"
 notes = "Reviewed the 0.4.0 to 0.4.1 source and manifest delta against the release commit. Manifest bumps miju-core to 0.4.1 and updates README installation snippets; no Rust implementation changes, unsafe code, or build scripts. Internal dependencies are reviewed separately."
 
+[[audits.miju]]
+who = "RivTian"
+criteria = "safe-to-run"
+delta = "0.4.1 -> 0.4.2"
+notes = "Reviewed the 0.4.1 to 0.4.2 source and manifest delta against the release commit. Walks error source chains in RetryPolicy, SentryLayer, and lifecycle classification, removes unsafe drop in CatchPanicLayer, fixes minimal sentry-core mode scoping and router/config edge cases, and bumps miju-core to 0.4.2. No new runtime dependencies or build scripts. Internal dependencies are reviewed separately."
+
 [[audits.miju-codec]]
 who = "Codex (AI-assisted source review)"
 criteria = "safe-to-run"
@@ -103,6 +109,12 @@ criteria = "safe-to-run"
 delta = "0.4.0 -> 0.4.1"
 notes = "Reviewed the 0.4.0 to 0.4.1 delta against the release commit. Library Rust sources are unchanged; manifest updates the miju-core requirement to 0.4.1. No new dependencies, build scripts, or unsafe code."
 
+[[audits.miju-codec]]
+who = "RivTian"
+criteria = "safe-to-run"
+delta = "0.4.1 -> 0.4.2"
+notes = "Reviewed the 0.4.1 to 0.4.2 delta against the release commit. Adds MsgPackNamedCodec and bounded BincodeCodec decode limits, and bumps miju-core to 0.4.2. No new dependencies, build scripts, or unsafe code."
+
 [[audits.miju-core]]
 who = "Codex (AI-assisted source review)"
 criteria = "safe-to-deploy"
@@ -127,6 +139,12 @@ criteria = "safe-to-deploy"
 delta = "0.4.0 -> 0.4.1"
 notes = "Reviewed the 0.4.0 to 0.4.1 source and manifest delta against the release commit. Contains destructor panic containment across inner futures and Monitor, MemorySink permitted send lock waiting and idempotency key tracking on readiness/flush errors, flush_epoch expiration of stale failed-flush ownership, ReadyProbeWaker isolation of Shared 2-step self-wakes, nested Shared leftover batch isolation and pre-shared flush error reporting, and Pipe close wakeup, source-error room release, closing grace fairness, and failed-flush backoff fixes. Workspace forbids unsafe code; no build scripts or new dependencies."
 
+[[audits.miju-core]]
+who = "RivTian"
+criteria = "safe-to-deploy"
+delta = "0.4.1 -> 0.4.2"
+notes = "Reviewed the 0.4.1 to 0.4.2 source and manifest delta against the release commit. Isolates stalling leftover flush errors in Turn and Pipe, retries failed lifecycle hooks without double-closing backends, hardens BackoffStrategy timers and jitter, adds opt-in TaskEvent::Reschedule support on TaskPersistLayer, wakes sibling streams on Persisted close, enables LongRunningConfig timeouts without sleep, stops paused workers on monitor shutdown, and preserves TaskId/status details on core helpers. Workspace forbids unsafe code; no build scripts or new dependencies."
+
 [[audits.miju-file-storage]]
 who = "Codex (AI-assisted source review)"
 criteria = "safe-to-run"
@@ -150,6 +168,12 @@ who = "RivTian"
 criteria = "safe-to-run"
 delta = "0.4.0 -> 0.4.1"
 notes = "Reviewed the 0.4.0 to 0.4.1 source and manifest delta against the release commit. Bumps miju-core and miju-codec requirements to 0.4.1, rejects invalid UTF-8 CSV first lines instead of treating them as empty headers, reports poisoned locks in Backend::poll_ready, skips dropped-handle staged cleanup on failed flushes, and replaces eager vector resizing with a trie for dotted keys to avoid overflow and excessive allocation. File access remains confined to the configured storage path. No new runtime dependencies, build scripts, or unsafe code."
+
+[[audits.miju-file-storage]]
+who = "RivTian"
+criteria = "safe-to-run"
+delta = "0.4.1 -> 0.4.2"
+notes = "Reviewed the 0.4.1 to 0.4.2 source and manifest delta against the release commit. Bumps miju-core and miju-codec requirements to 0.4.2, preserves typed TaskIds and CSV idempotency keys across reopen, hardens Shared metadata propagation, and maintains legacy keyed CSV compatibility. File access remains confined to the configured storage path. No new runtime dependencies, build scripts, or unsafe code."
 
 [[audits.phf]]
 who = "Codex (AI-assisted source review)"

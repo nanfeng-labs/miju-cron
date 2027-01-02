@@ -2,7 +2,15 @@
 
 ## [Unreleased]
 
-- fix: harden DST fall-back scheduling, delay slicing, and builder display ([#37](https://github.com/nanfeng-labs/miju-cron/pull/37))
+## [0.4.2](https://github.com/nanfeng-labs/miju-cron/releases/tag/v0.4.2)
+
+### Fixes
+
+- Harden DST fall-back handling across `cron` and `EnglishRoutine` schedules using a bounded 24-hour fold scan, enforce strict monotonicity in `CronScheduler::poll_next`, cap monotonic delay slices at 60 seconds with reset on earlier wall-clock deadlines, clear prior interval in `TimeUnitBuilder::minute`, and clean up `ScheduleBuilder` `Display` formatting. ([#37](https://github.com/nanfeng-labs/miju-cron/pull/37))
+
+### Dependencies
+
+- Require `miju-core` 0.4.2 (and `miju` / `miju-file-storage` 0.4.2 in tests and examples), picking up the 0.4.2 core, middleware, codec, and file-storage fixes, and record `0.4.1 -> 0.4.2` `cargo-vet` delta audits.
 
 ## [0.4.1](https://github.com/nanfeng-labs/miju-cron/releases/tag/v0.4.1)
 
