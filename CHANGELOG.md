@@ -4,6 +4,8 @@
 
 ## [0.4.2](https://github.com/nanfeng-labs/miju-cron/releases/tag/v0.4.2)
 
+- bump: to v0.4.2 ([#38](https://github.com/nanfeng-labs/miju-cron/pull/38))
+
 ### Fixes
 
 - Harden DST fall-back handling across `cron` and `EnglishRoutine` schedules using a bounded 24-hour fold scan, enforce strict monotonicity in `CronScheduler::poll_next`, cap monotonic delay slices at 60 seconds with reset on earlier wall-clock deadlines, clear prior interval in `TimeUnitBuilder::minute`, and clean up `ScheduleBuilder` `Display` formatting. ([#37](https://github.com/nanfeng-labs/miju-cron/pull/37))
